@@ -15,6 +15,7 @@ export const DEFAULT_EXTERNAL_TRAINING_TITLE =
 export const DEFAULT_EXTERNAL_TRAINING_CTA = "Watch The Free Training >>"
 export const DEFAULT_SCALE_TRAINING_TITLE = `Scale Your ${brand.productName} To $1,000+ Per Day`
 export const DEFAULT_SCALE_TRAINING_CTA = "Click Here To Access Training >>"
+export const DEFAULT_VIDEO_WITHDRAW_CTA = "Withdraw Now"
 
 export interface PromoLinksSettings {
   exclusiveOffersEnabled: boolean
@@ -23,6 +24,7 @@ export interface PromoLinksSettings {
   externalTrainingTitle: string
   externalTrainingCtaLabel: string
   videoWithdrawUrl: string
+  videoWithdrawCtaLabel: string
   scaleTrainingUrl: string
   scaleTrainingTitle: string
   scaleTrainingCtaLabel: string
@@ -36,6 +38,7 @@ export function getDefaultPromoLinks(): PromoLinksSettings {
     externalTrainingTitle: DEFAULT_EXTERNAL_TRAINING_TITLE,
     externalTrainingCtaLabel: DEFAULT_EXTERNAL_TRAINING_CTA,
     videoWithdrawUrl: offers.videoWithdrawUrl,
+    videoWithdrawCtaLabel: DEFAULT_VIDEO_WITHDRAW_CTA,
     scaleTrainingUrl: DEFAULT_SCALE_TRAINING_URL,
     scaleTrainingTitle: DEFAULT_SCALE_TRAINING_TITLE,
     scaleTrainingCtaLabel: DEFAULT_SCALE_TRAINING_CTA,
@@ -91,6 +94,7 @@ export interface PromoLinksRow {
   external_training_title?: string | null
   external_training_cta_label?: string | null
   video_withdraw_url: string
+  video_withdraw_cta_label?: string | null
   scale_training_url: string
   scale_training_title?: string | null
   scale_training_cta_label?: string | null
@@ -113,6 +117,7 @@ export function rowToPromoLinks(row: PromoLinksRow | null | undefined): PromoLin
     externalTrainingTitle: readText(row.external_training_title, defaults.externalTrainingTitle),
     externalTrainingCtaLabel: readText(row.external_training_cta_label, defaults.externalTrainingCtaLabel),
     videoWithdrawUrl: row.video_withdraw_url?.trim() || defaults.videoWithdrawUrl,
+    videoWithdrawCtaLabel: readText(row.video_withdraw_cta_label, defaults.videoWithdrawCtaLabel),
     scaleTrainingUrl: row.scale_training_url?.trim() || defaults.scaleTrainingUrl,
     scaleTrainingTitle: readText(row.scale_training_title, defaults.scaleTrainingTitle),
     scaleTrainingCtaLabel: readText(row.scale_training_cta_label, defaults.scaleTrainingCtaLabel),
@@ -127,6 +132,7 @@ export function promoLinksToRow(settings: PromoLinksSettings): Omit<PromoLinksRo
     external_training_title: settings.externalTrainingTitle.trim(),
     external_training_cta_label: settings.externalTrainingCtaLabel.trim(),
     video_withdraw_url: settings.videoWithdrawUrl.trim(),
+    video_withdraw_cta_label: settings.videoWithdrawCtaLabel.trim(),
     scale_training_url: settings.scaleTrainingUrl.trim(),
     scale_training_title: settings.scaleTrainingTitle.trim(),
     scale_training_cta_label: settings.scaleTrainingCtaLabel.trim(),
@@ -145,6 +151,9 @@ export function validatePromoLinksSettings(settings: PromoLinksSettings): string
   }
   if (!isValidPromoUrl(settings.videoWithdrawUrl)) {
     return "Video overlay withdraw URL must be a valid https:// link."
+  }
+  if (!settings.videoWithdrawCtaLabel.trim()) {
+    return "Video overlay withdraw needs button text."
   }
   if (!isValidPromoUrl(settings.scaleTrainingUrl)) {
     return "Scale Training URL must be a valid https:// link."

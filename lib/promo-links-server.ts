@@ -37,6 +37,7 @@ export async function upsertPromoLinksToDb(settings: PromoLinksSettings): Promis
     external_training_title: settings.externalTrainingTitle.trim(),
     external_training_cta_label: settings.externalTrainingCtaLabel.trim(),
     video_withdraw_url: settings.videoWithdrawUrl.trim(),
+    video_withdraw_cta_label: settings.videoWithdrawCtaLabel.trim(),
     scale_training_url: settings.scaleTrainingUrl.trim(),
     scale_training_title: settings.scaleTrainingTitle.trim(),
     scale_training_cta_label: settings.scaleTrainingCtaLabel.trim(),

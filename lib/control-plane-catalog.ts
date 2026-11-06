@@ -80,6 +80,7 @@ export function promoSettingsToCatalog(settings: PromoLinksSettings): PromoCatal
       id: "banner-video-withdraw",
       group: "banner",
       name: "Video withdraw link",
+      ctaLabel: settings.videoWithdrawCtaLabel,
       href: settings.videoWithdrawUrl,
     }),
     blank({
@@ -168,6 +169,7 @@ export function catalogToPromoSettings(catalog: PromoCatalog, current: PromoLink
     externalTrainingTitle: training.title,
     externalTrainingCtaLabel: training.ctaLabel,
     videoWithdrawUrl: withdraw.href,
+    videoWithdrawCtaLabel: withdraw.ctaLabel || current.videoWithdrawCtaLabel,
     scaleTrainingUrl: scale.href,
     scaleTrainingTitle: scale.title,
     scaleTrainingCtaLabel: scale.ctaLabel,

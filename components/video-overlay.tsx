@@ -53,6 +53,7 @@ interface VideoOverlayProps {
 export function VideoOverlay({ videoUrl, title, onClose }: VideoOverlayProps) {
   const { settings } = usePromoLinks()
   const withdrawUrl = settings.videoWithdrawUrl
+  const withdrawCtaLabel = settings.videoWithdrawCtaLabel.trim() || "Withdraw Now"
   const embedUrl = toEmbedUrl(videoUrl)
 
   useEffect(() => {
@@ -157,7 +158,7 @@ export function VideoOverlay({ videoUrl, title, onClose }: VideoOverlayProps) {
               rel="noopener noreferrer"
               className="ad-cta-glow flex h-12 w-full flex-shrink-0 items-center justify-center gap-2 rounded-full bg-[#00a36c] px-7 text-sm font-bold text-white transition-all hover:-translate-y-0.5 hover:bg-[#03b879] active:translate-y-0 sm:w-auto"
             >
-              Withdraw Now
+              {withdrawCtaLabel}
               <ArrowRight className="h-4 w-4" strokeWidth={3} />
             </a>
           </div>

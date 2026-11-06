@@ -42,6 +42,10 @@ function parseBody(body: unknown): PromoLinksSettings | null {
   const externalTrainingCtaLabel =
     typeof raw.externalTrainingCtaLabel === "string" ? raw.externalTrainingCtaLabel : ""
   const videoWithdrawUrl = typeof raw.videoWithdrawUrl === "string" ? raw.videoWithdrawUrl : ""
+  const videoWithdrawCtaLabel =
+    typeof raw.videoWithdrawCtaLabel === "string" && raw.videoWithdrawCtaLabel.trim()
+      ? raw.videoWithdrawCtaLabel
+      : "Withdraw Now"
   const scaleTrainingUrl = typeof raw.scaleTrainingUrl === "string" ? raw.scaleTrainingUrl : ""
   const scaleTrainingTitle = typeof raw.scaleTrainingTitle === "string" ? raw.scaleTrainingTitle : ""
   const scaleTrainingCtaLabel = typeof raw.scaleTrainingCtaLabel === "string" ? raw.scaleTrainingCtaLabel : ""
@@ -53,6 +57,7 @@ function parseBody(body: unknown): PromoLinksSettings | null {
     externalTrainingTitle,
     externalTrainingCtaLabel,
     videoWithdrawUrl,
+    videoWithdrawCtaLabel,
     scaleTrainingUrl,
     scaleTrainingTitle,
     scaleTrainingCtaLabel,
