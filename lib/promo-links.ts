@@ -17,9 +17,16 @@ export const DEFAULT_SCALE_TRAINING_TITLE = `Scale Your ${brand.productName} To 
 export const DEFAULT_SCALE_TRAINING_CTA = "Click Here To Access Training >>"
 export const DEFAULT_VIDEO_WITHDRAW_CTA = "Withdraw Now"
 
+export const HIDEABLE_PROMO_ITEM_IDS = [
+  "banner-training",
+  "banner-video-withdraw",
+  "banner-scale",
+] as const
+
 export interface PromoLinksSettings {
   exclusiveOffersEnabled: boolean
   exclusiveOffers: ExclusiveOffer[]
+  hiddenItems: string[]
   externalTrainingUrl: string
   externalTrainingTitle: string
   externalTrainingCtaLabel: string
@@ -34,6 +41,7 @@ export function getDefaultPromoLinks(): PromoLinksSettings {
   return {
     exclusiveOffersEnabled,
     exclusiveOffers: getDefaultExclusiveOffers(),
+    hiddenItems: [],
     externalTrainingUrl: offers.exclusiveOffer2,
     externalTrainingTitle: DEFAULT_EXTERNAL_TRAINING_TITLE,
     externalTrainingCtaLabel: DEFAULT_EXTERNAL_TRAINING_CTA,
@@ -45,9 +53,15 @@ export function getDefaultPromoLinks(): PromoLinksSettings {
   }
 }
 
+export function isPromoItemVisible(settings: PromoLinksSettings, id: string): boolean {
+  return !settings.hiddenItems.includes(id)
+}
+
 export function getVisibleExclusiveOffers(settings: PromoLinksSettings): ExclusiveOffer[] {
   if (!settings.exclusiveOffersEnabled) return []
-  return settings.exclusiveOffers.filter((o) => o.title.trim() && o.href.trim())
+  return settings.exclusiveOffers.filter(
+    (o) => o.enabled !== false && o.title.trim() && o.href.trim(),
+  )
 }
 
 const HTTPS_URL_PATTERN = /^https:\/\/.+/i
@@ -83,6 +97,7 @@ function normalizeOffer(raw: unknown, index: number, fallback: ExclusiveOffer): 
     href: typeof o.href === "string" ? o.href : fallback.href,
     cta: ctaRaw || fallback.cta,
     icon: isExclusiveOfferIcon(o.icon) ? o.icon : (EXCLUSIVE_OFFER_ICONS[index] ?? fallback.icon),
+    enabled: o.enabled !== false,
   }
 }
 
@@ -90,6 +105,7 @@ export interface PromoLinksRow {
   id: number
   exclusive_offers_enabled: boolean
   exclusive_offers: ExclusiveOffer[]
+  hidden_items?: string[] | null
   external_training_url: string
   external_training_title?: string | null
   external_training_cta_label?: string | null
@@ -113,6 +129,9 @@ export function rowToPromoLinks(row: PromoLinksRow | null | undefined): PromoLin
   return {
     exclusiveOffersEnabled: row.exclusive_offers_enabled ?? defaults.exclusiveOffersEnabled,
     exclusiveOffers: offersList,
+    hiddenItems: Array.isArray(row.hidden_items)
+      ? row.hidden_items.filter((id): id is string => typeof id === "string" && id.trim().length > 0)
+      : [],
     externalTrainingUrl: row.external_training_url?.trim() || defaults.externalTrainingUrl,
     externalTrainingTitle: readText(row.external_training_title, defaults.externalTrainingTitle),
     externalTrainingCtaLabel: readText(row.external_training_cta_label, defaults.externalTrainingCtaLabel),
@@ -128,6 +147,7 @@ export function promoLinksToRow(settings: PromoLinksSettings): Omit<PromoLinksRo
   return {
     exclusive_offers_enabled: settings.exclusiveOffersEnabled,
     exclusive_offers: settings.exclusiveOffers,
+    hidden_items: settings.hiddenItems,
     external_training_url: settings.externalTrainingUrl.trim(),
     external_training_title: settings.externalTrainingTitle.trim(),
     external_training_cta_label: settings.externalTrainingCtaLabel.trim(),
@@ -140,33 +160,42 @@ export function promoLinksToRow(settings: PromoLinksSettings): Omit<PromoLinksRo
 }
 
 export function validatePromoLinksSettings(settings: PromoLinksSettings): string | null {
-  if (!isValidPromoUrl(settings.externalTrainingUrl)) {
-    return "Free member training URL must be a valid https:// link."
+  const hidden = new Set(settings.hiddenItems)
+
+  if (!hidden.has("banner-training")) {
+    if (!isValidPromoUrl(settings.externalTrainingUrl)) {
+      return "Free member training URL must be a valid https:// link."
+    }
+    if (!settings.externalTrainingTitle.trim()) {
+      return "Training & banners needs headline text."
+    }
+    if (!settings.externalTrainingCtaLabel.trim()) {
+      return "Training & banners needs button text."
+    }
   }
-  if (!settings.externalTrainingTitle.trim()) {
-    return "Training & banners needs headline text."
+  if (!hidden.has("banner-video-withdraw")) {
+    if (!isValidPromoUrl(settings.videoWithdrawUrl)) {
+      return "Video overlay withdraw URL must be a valid https:// link."
+    }
+    if (!settings.videoWithdrawCtaLabel.trim()) {
+      return "Video overlay withdraw needs button text."
+    }
   }
-  if (!settings.externalTrainingCtaLabel.trim()) {
-    return "Training & banners needs button text."
-  }
-  if (!isValidPromoUrl(settings.videoWithdrawUrl)) {
-    return "Video overlay withdraw URL must be a valid https:// link."
-  }
-  if (!settings.videoWithdrawCtaLabel.trim()) {
-    return "Video overlay withdraw needs button text."
-  }
-  if (!isValidPromoUrl(settings.scaleTrainingUrl)) {
-    return "Scale Training URL must be a valid https:// link."
-  }
-  if (!settings.scaleTrainingTitle.trim()) {
-    return "Scale Training needs headline text."
-  }
-  if (!settings.scaleTrainingCtaLabel.trim()) {
-    return "Scale Training needs button text."
+  if (!hidden.has("banner-scale")) {
+    if (!isValidPromoUrl(settings.scaleTrainingUrl)) {
+      return "Scale Training URL must be a valid https:// link."
+    }
+    if (!settings.scaleTrainingTitle.trim()) {
+      return "Scale Training needs headline text."
+    }
+    if (!settings.scaleTrainingCtaLabel.trim()) {
+      return "Scale Training needs button text."
+    }
   }
 
   for (let i = 0; i < settings.exclusiveOffers.length; i++) {
     const offer = settings.exclusiveOffers[i]
+    if (offer.enabled === false) continue
     if (!offer.title.trim()) {
       return `Exclusive offer ${i + 1} needs a title.`
     }

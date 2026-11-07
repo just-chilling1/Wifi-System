@@ -4,6 +4,7 @@ import Link from "next/link"
 import { ArrowRight, Sparkles } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { usePromoLinks } from "@/context/PromoLinksContext"
+import { isPromoItemVisible } from "@/lib/promo-links"
 
 /** Free-training promo between dashboard videos — centered offer layout. */
 export function BonusTrainingCard({ className }: { className?: string }) {
@@ -11,7 +12,7 @@ export function BonusTrainingCard({ className }: { className?: string }) {
   const ctaUrl = settings.externalTrainingUrl
   const ctaLabel = settings.externalTrainingCtaLabel
 
-  if (!ctaUrl) return null
+  if (!ctaUrl || !isPromoItemVisible(settings, "banner-training")) return null
 
   return (
     <div className={cn("bonus-training-card", className)}>

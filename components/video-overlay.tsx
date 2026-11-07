@@ -6,6 +6,7 @@ import { ArrowRight, Check, X } from "lucide-react"
 import { buildVimeoEmbedUrl } from "@/lib/vimeo"
 
 import { usePromoLinks } from "@/context/PromoLinksContext"
+import { isPromoItemVisible } from "@/lib/promo-links"
 
 /** Turn a YouTube or Vimeo link into an embeddable, autoplaying URL. */
 export function toEmbedUrl(url: string): string | null {
@@ -54,6 +55,7 @@ export function VideoOverlay({ videoUrl, title, onClose }: VideoOverlayProps) {
   const { settings } = usePromoLinks()
   const withdrawUrl = settings.videoWithdrawUrl
   const withdrawCtaLabel = settings.videoWithdrawCtaLabel.trim() || "Withdraw Now"
+  const showWithdraw = isPromoItemVisible(settings, "banner-video-withdraw")
   const embedUrl = toEmbedUrl(videoUrl)
 
   useEffect(() => {
@@ -122,47 +124,49 @@ export function VideoOverlay({ videoUrl, title, onClose }: VideoOverlayProps) {
           )}
         </div>
 
-        <div
-          className="relative flex-shrink-0 overflow-hidden border-t border-emerald-400/15 px-5 py-4 sm:px-6"
-          style={{ paddingBottom: "max(1rem, env(safe-area-inset-bottom))" }}
-        >
-          <div className="banner-blob-left pointer-events-none absolute -left-16 -top-20 h-48 w-48 rounded-full bg-[#00a36c]/30 blur-3xl" />
-          <div className="banner-blob-right pointer-events-none absolute -right-14 -bottom-24 h-52 w-52 rounded-full bg-[#22d38b]/25 blur-3xl" />
-          <div className="ad-emerald-pulse pointer-events-none absolute inset-0 bg-gradient-to-r from-[#00a36c]/[0.12] via-transparent to-[#22d38b]/[0.12]" />
-          <div className="ad-sheen pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/[0.08] to-transparent" />
+        {showWithdraw ? (
+          <div
+            className="relative flex-shrink-0 overflow-hidden border-t border-emerald-400/15 px-5 py-4 sm:px-6"
+            style={{ paddingBottom: "max(1rem, env(safe-area-inset-bottom))" }}
+          >
+            <div className="banner-blob-left pointer-events-none absolute -left-16 -top-20 h-48 w-48 rounded-full bg-[#00a36c]/30 blur-3xl" />
+            <div className="banner-blob-right pointer-events-none absolute -right-14 -bottom-24 h-52 w-52 rounded-full bg-[#22d38b]/25 blur-3xl" />
+            <div className="ad-emerald-pulse pointer-events-none absolute inset-0 bg-gradient-to-r from-[#00a36c]/[0.12] via-transparent to-[#22d38b]/[0.12]" />
+            <div className="ad-sheen pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/[0.08] to-transparent" />
 
-          <div className="relative flex flex-col items-center gap-3 sm:flex-row sm:gap-6">
-            <div className="flex flex-1 items-center gap-4">
-              <div
-                className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full"
-                style={{ backgroundColor: "#00a36c", boxShadow: "0 0 22px rgba(0,163,108,0.45)" }}
+            <div className="relative flex flex-col items-center gap-3 sm:flex-row sm:gap-6">
+              <div className="flex flex-1 items-center gap-4">
+                <div
+                  className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full"
+                  style={{ backgroundColor: "#00a36c", boxShadow: "0 0 22px rgba(0,163,108,0.45)" }}
+                >
+                  <Check className="h-5 w-5 text-white" strokeWidth={3} />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#22d38b]">
+                    Account Verified
+                  </p>
+                  <p className="mt-1 text-base font-semibold leading-snug text-white">
+                    Congratulations! You&apos;re eligible to withdraw{" "}
+                    <span className="font-extrabold text-[#22d38b]">$416.34</span>
+                  </p>
+                  <p className="mt-0.5 text-xs font-medium text-emerald-100/55">
+                    Available balance from your activity
+                  </p>
+                </div>
+              </div>
+              <a
+                href={withdrawUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ad-cta-glow flex h-12 w-full flex-shrink-0 items-center justify-center gap-2 rounded-full bg-[#00a36c] px-7 text-sm font-bold text-white transition-all hover:-translate-y-0.5 hover:bg-[#03b879] active:translate-y-0 sm:w-auto"
               >
-                <Check className="h-5 w-5 text-white" strokeWidth={3} />
-              </div>
-              <div className="min-w-0">
-                <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#22d38b]">
-                  Account Verified
-                </p>
-                <p className="mt-1 text-base font-semibold leading-snug text-white">
-                  Congratulations! You&apos;re eligible to withdraw{" "}
-                  <span className="font-extrabold text-[#22d38b]">$416.34</span>
-                </p>
-                <p className="mt-0.5 text-xs font-medium text-emerald-100/55">
-                  Available balance from your activity
-                </p>
-              </div>
+                {withdrawCtaLabel}
+                <ArrowRight className="h-4 w-4" strokeWidth={3} />
+              </a>
             </div>
-            <a
-              href={withdrawUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="ad-cta-glow flex h-12 w-full flex-shrink-0 items-center justify-center gap-2 rounded-full bg-[#00a36c] px-7 text-sm font-bold text-white transition-all hover:-translate-y-0.5 hover:bg-[#03b879] active:translate-y-0 sm:w-auto"
-            >
-              {withdrawCtaLabel}
-              <ArrowRight className="h-4 w-4" strokeWidth={3} />
-            </a>
           </div>
-        </div>
+        ) : null}
       </div>
     </div>,
     document.body,

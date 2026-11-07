@@ -5,6 +5,7 @@ import Link from "next/link"
 import { X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { usePromoLinks } from "@/context/PromoLinksContext"
+import { isPromoItemVisible } from "@/lib/promo-links"
 
 export type BannerSize = "compact" | "prominent" | "full"
 
@@ -15,7 +16,7 @@ export function EarningsBanner({ size = "full" }: { size?: BannerSize }) {
   const title = settings.externalTrainingTitle
   const ctaLabel = settings.externalTrainingCtaLabel
 
-  if (dismissed || !ctaUrl) return null
+  if (dismissed || !ctaUrl || !isPromoItemVisible(settings, "banner-training")) return null
 
   const compact = size === "compact"
   const prominent = size === "prominent"

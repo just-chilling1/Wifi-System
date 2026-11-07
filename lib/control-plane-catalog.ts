@@ -54,12 +54,14 @@ function blank(partial: Pick<CatalogItem, "id" | "group" | "name"> & Partial<Cat
 }
 
 export function promoSettingsToCatalog(settings: PromoLinksSettings): PromoCatalog {
+  const hidden = new Set(settings.hiddenItems)
   const items: CatalogItem[] = settings.exclusiveOffers.map((offer, index) =>
     blank({
       id: `sidebar-${index + 1}`,
       group: "sidebar",
       name: `Sidebar link ${index + 1}`,
       removable: true,
+      enabled: offer.enabled !== false,
       title: offer.title,
       subtitle: offer.cta ?? "",
       ctaLabel: offer.cta ?? "",
@@ -72,6 +74,7 @@ export function promoSettingsToCatalog(settings: PromoLinksSettings): PromoCatal
       id: "banner-training",
       group: "banner",
       name: "Free training banner",
+      enabled: !hidden.has("banner-training"),
       title: settings.externalTrainingTitle,
       ctaLabel: settings.externalTrainingCtaLabel,
       href: settings.externalTrainingUrl,
@@ -80,6 +83,7 @@ export function promoSettingsToCatalog(settings: PromoLinksSettings): PromoCatal
       id: "banner-video-withdraw",
       group: "banner",
       name: "Video withdraw link",
+      enabled: !hidden.has("banner-video-withdraw"),
       ctaLabel: settings.videoWithdrawCtaLabel,
       href: settings.videoWithdrawUrl,
     }),
@@ -87,6 +91,7 @@ export function promoSettingsToCatalog(settings: PromoLinksSettings): PromoCatal
       id: "banner-scale",
       group: "banner",
       name: "Scale training",
+      enabled: !hidden.has("banner-scale"),
       title: settings.scaleTrainingTitle,
       ctaLabel: settings.scaleTrainingCtaLabel,
       href: settings.scaleTrainingUrl,
@@ -154,17 +159,20 @@ export function catalogToPromoSettings(catalog: PromoCatalog, current: PromoLink
   const withdraw = byId.get("banner-video-withdraw")!
   const scale = byId.get("banner-scale")!
   const sidebar = catalog.items.filter((item) => item.group === "sidebar")
+  const hiddenItems = FIXED_IDS.filter((id) => byId.get(id)?.enabled === false)
 
   const exclusiveOffers: ExclusiveOffer[] = sidebar.map((item, index) => ({
     title: item.title,
     href: item.href,
     cta: item.ctaLabel || item.subtitle,
     icon: current.exclusiveOffers[index]?.icon ?? EXCLUSIVE_OFFER_ICONS[index % EXCLUSIVE_OFFER_ICONS.length],
+    enabled: item.enabled,
   }))
 
   return {
     exclusiveOffersEnabled: catalog.sidebarEnabled,
     exclusiveOffers,
+    hiddenItems,
     externalTrainingUrl: training.href,
     externalTrainingTitle: training.title,
     externalTrainingCtaLabel: training.ctaLabel,

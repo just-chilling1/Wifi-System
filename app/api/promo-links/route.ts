@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 import { getApiUser } from "@/lib/api-auth"
-import { NO_STORE_HEADERS, PRIVATE_READ_CACHE_HEADERS } from "@/lib/api-cache-headers"
+import { NO_STORE_HEADERS } from "@/lib/api-cache-headers"
 import { fetchPromoLinksFromDb } from "@/lib/promo-links-server"
 
 export const dynamic = "force-dynamic"
@@ -12,5 +12,5 @@ export async function GET(request: Request) {
   }
 
   const settings = await fetchPromoLinksFromDb(supabase)
-  return NextResponse.json(settings, { headers: PRIVATE_READ_CACHE_HEADERS })
+  return NextResponse.json(settings, { headers: NO_STORE_HEADERS })
 }

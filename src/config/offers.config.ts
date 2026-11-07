@@ -22,6 +22,8 @@ export interface ExclusiveOffer {
   href: string
   cta?: string
   icon: ExclusiveOfferIcon
+  /** When false, the offer stays in admin but is hidden from members. */
+  enabled?: boolean
 }
 
 export const exclusiveOffersEnabled = true

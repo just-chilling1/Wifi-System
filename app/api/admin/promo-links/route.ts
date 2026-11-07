@@ -33,8 +33,12 @@ function parseBody(body: unknown): PromoLinksSettings | null {
           href: typeof o.href === "string" ? o.href : "",
           cta: ctaRaw || undefined,
           icon: parseIcon(o.icon, index) ?? defaults[index]?.icon ?? "Play",
+          enabled: o.enabled !== false,
         }
       })
+    : []
+  const hiddenItems = Array.isArray(raw.hiddenItems)
+    ? raw.hiddenItems.filter((id): id is string => typeof id === "string" && id.trim().length > 0)
     : []
 
   const externalTrainingUrl = typeof raw.externalTrainingUrl === "string" ? raw.externalTrainingUrl : ""
@@ -53,6 +57,7 @@ function parseBody(body: unknown): PromoLinksSettings | null {
   return {
     exclusiveOffersEnabled,
     exclusiveOffers,
+    hiddenItems,
     externalTrainingUrl,
     externalTrainingTitle,
     externalTrainingCtaLabel,

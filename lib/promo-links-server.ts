@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js"
 import { getServiceRoleClient } from "@/lib/api-auth"
 import {
   getDefaultPromoLinks,
+  promoLinksToRow,
   rowToPromoLinks,
   type PromoLinksRow,
   type PromoLinksSettings,
@@ -31,20 +32,15 @@ export async function upsertPromoLinksToDb(settings: PromoLinksSettings): Promis
 
   const row = {
     id: 1,
-    exclusive_offers_enabled: settings.exclusiveOffersEnabled,
-    exclusive_offers: settings.exclusiveOffers,
-    external_training_url: settings.externalTrainingUrl.trim(),
-    external_training_title: settings.externalTrainingTitle.trim(),
-    external_training_cta_label: settings.externalTrainingCtaLabel.trim(),
-    video_withdraw_url: settings.videoWithdrawUrl.trim(),
-    video_withdraw_cta_label: settings.videoWithdrawCtaLabel.trim(),
-    scale_training_url: settings.scaleTrainingUrl.trim(),
-    scale_training_title: settings.scaleTrainingTitle.trim(),
-    scale_training_cta_label: settings.scaleTrainingCtaLabel.trim(),
+    ...promoLinksToRow(settings),
     updated_at: new Date().toISOString(),
   }
 
-  const { error } = await admin.from("site_promo_settings").upsert(row, { onConflict: "id" })
+  let { error } = await admin.from("site_promo_settings").upsert(row, { onConflict: "id" })
+  if (error && /hidden_items/i.test(error.message)) {
+    const { hidden_items: _omit, ...withoutHidden } = row as typeof row & { hidden_items?: string[] }
+    ;({ error } = await admin.from("site_promo_settings").upsert(withoutHidden, { onConflict: "id" }))
+  }
   if (error) {
     if (/site_promo_settings/i.test(error.message) && /schema cache|does not exist|column/i.test(error.message)) {
       throw new Error(
