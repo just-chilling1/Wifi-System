@@ -17,6 +17,16 @@ export type SupportUser = {
   profile: Record<string, unknown> | null;
 };
 
+export type SupportUserPage = {
+  users: SupportUser[];
+  page: number;
+  perPage: number;
+  hasMore: boolean;
+};
+
+const MAX_PER_PAGE = 200;
+const MAX_SEARCH_PAGES = 100;
+
 function authConfig() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim().replace(/\/$/, "");
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
@@ -110,42 +120,55 @@ async function findAuthUserByEmail(
   return payload.users?.find((u) => u.email?.toLowerCase() === email.toLowerCase()) ?? null;
 }
 
-export async function listNewestUsers(limit = 25): Promise<SupportUser[]> {
+export async function listUsers(page = 1, perPage = 100): Promise<SupportUserPage> {
+  const safePage = Math.max(1, Math.floor(page) || 1);
+  const safePerPage = Math.min(MAX_PER_PAGE, Math.max(1, Math.floor(perPage) || 100));
   const { url, key } = authConfig();
-  const users = await listAuthUsersPage(url, key, 1, Math.min(Math.max(limit, 1), 50));
-  const profiles = await Promise.all(users.map((user) => fetchProfile(url, key, user.id)));
-  return users.map((user, index) => toSupportUser(user, profiles[index]));
+  const users = await listAuthUsersPage(url, key, safePage, safePerPage);
+  return {
+    users: users.map((user) => toSupportUser(user)),
+    page: safePage,
+    perPage: safePerPage,
+    hasMore: users.length >= safePerPage,
+  };
 }
 
-export async function searchUsers(query: string, limit = 25): Promise<SupportUser[]> {
+/** @deprecated Prefer listUsers — kept for older callers. */
+export async function listNewestUsers(limit = 100): Promise<SupportUser[]> {
+  const page = await listUsers(1, Math.min(MAX_PER_PAGE, Math.max(1, limit)));
+  return page.users;
+}
+
+export async function searchUsers(query: string, limit = 100): Promise<SupportUser[]> {
   const q = query.trim().toLowerCase();
   if (q.length < 3) return [];
 
   const { url, key } = authConfig();
   const matches = new Map<string, AuthUser>();
+  const safeLimit = Math.min(500, Math.max(1, limit));
 
   if (q.includes("@")) {
     const exact = await findAuthUserByEmail(url, key, q);
     if (exact) matches.set(exact.id, exact);
   }
 
-  for (let page = 1; page <= 10 && matches.size < limit; page++) {
-    const users = await listAuthUsersPage(url, key, page, 200);
+  for (let page = 1; page <= MAX_SEARCH_PAGES && matches.size < safeLimit; page++) {
+    const users = await listAuthUsersPage(url, key, page, MAX_PER_PAGE);
     if (!users.length) break;
     for (const user of users) {
       const email = (user.email ?? "").toLowerCase();
       const name = pickName(user).toLowerCase();
       if (email.includes(q) || name.includes(q)) {
         matches.set(user.id, user);
-        if (matches.size >= limit) break;
+        if (matches.size >= safeLimit) break;
       }
     }
-    if (users.length < 200) break;
+    if (users.length < MAX_PER_PAGE) break;
   }
 
-  const users = Array.from(matches.values()).slice(0, limit);
-  const profiles = await Promise.all(users.map((user) => fetchProfile(url, key, user.id)));
-  return users.map((user, index) => toSupportUser(user, profiles[index]));
+  return Array.from(matches.values())
+    .slice(0, safeLimit)
+    .map((user) => toSupportUser(user));
 }
 
 export async function getUser(userId: string): Promise<SupportUser | null> {
